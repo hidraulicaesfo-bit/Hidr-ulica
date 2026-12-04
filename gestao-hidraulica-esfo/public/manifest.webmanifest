@@ -1,0 +1,9 @@
+{
+  "name": "Gestão Hidráulica EsFO",
+  "short_name": "Hidráulica EsFO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F4F6",
+  "theme_color": "#070b18",
+  "icons": [{ "src": "/logo-esfo.png", "sizes": "201x320", "type": "image/png", "purpose": "any" }]
+}
