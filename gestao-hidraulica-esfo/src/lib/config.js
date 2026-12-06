@@ -38,8 +38,9 @@ export const can = {
   settings:     (u) => lvl(u) === 1,               // aba Configurações
   changeRole:   (u) => lvl(u) === 1,               // promover/rebaixar entre níveis
   deleteTicket: (u) => lvl(u) === 1,               // exclusão definitiva de chamados
-  editStockItem:(u) => lvl(u) === 1,               // renomear / excluir material
-  manageStock:  (u) => lvl(u) <= 2,                // cadastrar, entrada, ajuste de quantidade
+  editStockItem:(u) => lvl(u) === 1,               // renomear material / alterar unidade
+  deleteStock:  (u) => lvl(u) <= 2,                // excluir material
+  manageStock:  (u) => lvl(u) <= 3,                // cadastrar, entrada, ajuste de quantidade (todos os níveis)
   manageTickets:(u) => lvl(u) <= 2,                // atribuir, reabrir, concluir qualquer chamado
   viewUsers:    (u) => lvl(u) <= 2,                // aba Cadetes + aprovar cadastros
   reports:      (u) => lvl(u) <= 2,                // relatórios
