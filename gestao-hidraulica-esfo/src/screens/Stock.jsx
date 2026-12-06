@@ -11,6 +11,7 @@ export function StockScreen() {
   const { data, user, run, confirm, userName } = useApp();
   const isAdmin = can.manageStock(user);
   const isMaster = can.editStockItem(user);
+  const canDelete = can.deleteStock(user);
   const [q, setQ] = useState('');
   const [onlyLow, setOnlyLow] = useState(false);
   const [modal, setModal] = useState(null); // {type:'new'|'edit'|'in', item}
@@ -69,10 +70,10 @@ export function StockScreen() {
               </div>
             </div>
             {isAdmin && (
-              <div className={cx('grid gap-2 mt-3', isMaster ? 'grid-cols-3' : 'grid-cols-2')}>
+              <div className={cx('grid gap-2 mt-3', canDelete ? 'grid-cols-3' : 'grid-cols-2')}>
                 <Btn size="sm" variant="secondary" onClick={() => open('in', m)}><I.PackagePlus size={15} />Entrada</Btn>
                 <Btn size="sm" variant="secondary" onClick={() => open('edit', m)}>{isMaster ? <><I.Pencil size={15} />Editar</> : <><I.Hash size={15} />Ajustar</>}</Btn>
-                {isMaster && <Btn size="sm" variant="secondary" className="!text-red-700" onClick={async () => {
+                {canDelete && <Btn size="sm" variant="secondary" className="!text-red-700" onClick={async () => {
                   if (await confirm({ title: `Excluir ${m.nome}?`, message: 'O material sai da lista de estoque. O histórico dos chamados é mantido.', confirmLabel: 'Excluir', danger: true })) run(() => api.stock.remove(m.id, user), 'Material excluído');
                 }}><I.Trash size={15} />Excluir</Btn>}
               </div>
