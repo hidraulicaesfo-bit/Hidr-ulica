@@ -36,6 +36,7 @@ const mapUser = (p) => p && ({
   perfil: p.role, status: p.status, criadoEm: p.created_at,
 });
 const mapMaterial = (m) => ({ id: m.id, nome: m.nome, unidade: m.unidade, qtd: m.qtd });
+const mapLocal = (l) => ({ id: l.id, nome: l.nome, responsavelId: l.responsavel_id, ordem: l.ordem });
 const mapMove = (m) => ({ id: m.id, materialId: m.material_id, nome: m.nome, delta: m.delta, motivo: m.motivo, autorId: m.autor_id, em: m.em });
 
 /* ---------- Fotos (Storage) ---------- */
@@ -175,6 +176,16 @@ export const api = {
       const fotos = await rpc('excluir_chamado', { p_chamado: id });
       if (fotos && fotos.length) await supabase.storage.from(BUCKET).remove(fotos);
     },
+  },
+
+  /* Locais padrão e áreas de atuação (Níveis 1 e 2 gerenciam; todos leem) */
+  locais: {
+    async list() { return ok(await supabase.from('locais_padrao').select('*').order('ordem').order('nome')).map(mapLocal); },
+    async create(nome) { await rpc('local_criar', { p_nome: nome }); },
+    async rename(id, nome) { await rpc('local_renomear', { p_id: id, p_nome: nome }); },
+    async remove(id) { await rpc('local_excluir', { p_id: id }); },
+    async setResponsavel(id, userId) { await rpc('local_definir_responsavel', { p_id: id, p_responsavel: userId || null }); },
+    async setCadeteAreas(userId, localIds) { await rpc('cadete_definir_areas', { p_cadete: userId, p_locais: localIds }); },
   },
 
   stock: {
