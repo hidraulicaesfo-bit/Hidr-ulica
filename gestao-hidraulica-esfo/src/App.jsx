@@ -12,7 +12,7 @@ import { LoginScreen, NewPasswordSheet, PendingScreen } from './screens/Login';
    APP RAIZ — sessão, dados compartilhados (Supabase), tempo real,
    avisos (toasts) e diálogos de confirmação.
    ===================================================================== */
-const VAZIO = { users: [], tickets: [], materials: [], moves: [] };
+const VAZIO = { users: [], tickets: [], materials: [], moves: [], locais: [] };
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -32,8 +32,8 @@ export default function App() {
     await api.settings.load();
     const me = await api.auth.currentUser();
     if (!me || me.status !== 'ativo') { setUser(me); setData(VAZIO); return; }
-    const [users, tickets, materials, moves] = await Promise.all([api.users.list(), api.tickets.list(), api.stock.list(), api.stock.moves()]);
-    setData({ users, tickets, materials, moves }); setUser(me);
+    const [users, tickets, materials, moves, locais] = await Promise.all([api.users.list(), api.tickets.list(), api.stock.list(), api.stock.moves(), api.locais.list()]);
+    setData({ users, tickets, materials, moves, locais }); setUser(me);
   }, []);
 
   // sessão inicial + mudanças de login/logout/recuperação de senha
@@ -53,7 +53,7 @@ export default function App() {
     let t;
     const atualizar = () => { clearTimeout(t); t = setTimeout(() => refresh().catch(() => {}), 500); };
     const canal = supabase.channel('mudancas-bloco');
-    ['chamados', 'chamado_historico', 'materiais', 'movimentos', 'profiles', 'app_settings']
+    ['chamados', 'chamado_historico', 'materiais', 'movimentos', 'profiles', 'app_settings', 'locais_padrao']
       .forEach((table) => canal.on('postgres_changes', { event: '*', schema: 'public', table }, atualizar));
     canal.subscribe();
     const aoVoltar = () => { if (document.visibilityState === 'visible') atualizar(); };
