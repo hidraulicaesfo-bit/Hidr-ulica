@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Btn, Field, Logo, RoleBadge, inputCls } from '../ui';
 import { useApp } from '../context';
 import { I } from '../icons';
-import { cx, norm } from '../lib/utils';
+import { cx } from '../lib/utils';
 import { api } from '../lib/api';
 import { SETTINGS } from '../lib/config';
 
@@ -26,7 +26,6 @@ export function ConfigScreen() {
   const fromSettings = () => ({ ...SETTINGS, emailDomains: [...SETTINGS.emailDomains], locais: [...SETTINGS.locais], lowStock: String(SETTINGS.lowStock) });
   const [f, setF] = useState(fromSettings);
   const [dom, setDom] = useState('');
-  const [loc, setLoc] = useState('');
   const dirty = JSON.stringify(f) !== JSON.stringify(fromSettings());
 
   const addDom = () => {
@@ -34,12 +33,6 @@ export function ConfigScreen() {
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) return toast('Domínio inválido. Ex.: pm.pr.gov.br', 'err');
     if (!f.emailDomains.includes(d)) setF({ ...f, emailDomains: [...f.emailDomains, d] });
     setDom('');
-  };
-  const addLoc = () => {
-    const l = loc.trim();
-    if (!l) return;
-    if (!f.locais.some((x) => norm(x) === norm(l))) setF({ ...f, locais: [...f.locais, l] });
-    setLoc('');
   };
   const save = () => run(() => api.settings.save({ ...f, lowStock: f.lowStock === '' ? NaN : Number(f.lowStock) }, user), 'Configurações salvas');
 
@@ -77,14 +70,9 @@ export function ConfigScreen() {
         </div>
       </section>
 
-      <section className="bg-white rounded-xl ring-1 ring-slate-200 p-4 space-y-3">
-        <h3 className="font-bold text-graphite-900 flex items-center gap-2"><I.Pin size={18} className="text-navy-600" />Locais padrão</h3>
-        <p className="text-sm text-slate-500">Atalhos exibidos ao abrir um novo chamado.</p>
-        <ChipList items={f.locais} onRemove={(l) => setF({ ...f, locais: f.locais.filter((x) => x !== l) })} />
-        <div className="flex gap-2">
-          <input className={cx(inputCls, 'flex-1')} value={loc} onChange={(e) => setLoc(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLoc())} placeholder="Ex.: Banheiro 4º andar" />
-          <Btn variant="secondary" onClick={addLoc}><I.Plus size={18} />Adicionar</Btn>
-        </div>
+      <section className="bg-white rounded-xl ring-1 ring-slate-200 p-4 space-y-2">
+        <h3 className="font-bold text-graphite-900 flex items-center gap-2"><I.Pin size={18} className="text-navy-600" />Locais padrão e áreas de atuação</h3>
+        <p className="text-sm text-slate-500">Os locais padrão e o cadete responsável por cada área agora ficam na aba <b>Cadetes → Locais e áreas</b>, disponível para os Níveis 1 e 2.</p>
       </section>
 
       <section className="bg-white rounded-xl ring-1 ring-slate-200 p-4 space-y-3">
